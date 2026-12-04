@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:#14102a;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#app{width:100%;max-width:560px;text-align:center}
+h1{font-size:56px;letter-spacing:2px;color:#ffd23f;text-shadow:0 4px 0 #e25822,0 8px 18px rgba(0,0,0,.5)}
+h1 span{color:#4ade80}
+.sub{color:#c7c2e8;margin:10px 0 4px;font-size:18px}
+.how{background:#241d4d;border:2px solid #4a3f8f;border-radius:12px;padding:14px;margin:16px 0;font-size:16px;line-height:1.55}
+.how b{color:#ffd23f}
+button{cursor:pointer;border:0;border-radius:12px;font-weight:800;color:#1a1033}
+.big{background:#ffd23f;font-size:26px;padding:14px 44px;box-shadow:0 6px 0 #e25822}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #e25822}
+.bar{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+.stat{background:#241d4d;border:2px solid #4a3f8f;border-radius:10px;padding:8px 10px;flex:1;font-size:14px;color:#c7c2e8}
+.stat b{display:block;font-size:24px;color:#fff}
+#combo{color:#ff8a5c}
+#tiles{display:flex;justify-content:center;gap:8px;margin:14px 0;flex-wrap:wrap}
+.tile{width:62px;height:62px;line-height:62px;font-size:34px;font-weight:800;background:linear-gradient(#fff,#d9d4ff);color:#241d4d;border-radius:12px;box-shadow:0 4px 0 #7c6ee0;cursor:pointer;user-select:none;animation:pop .25s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #7c6ee0}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .3s}
+#inp{width:100%;font-size:28px;text-align:center;letter-spacing:6px;text-transform:uppercase;padding:10px;border:3px solid #ffd23f;border-radius:12px;background:#fff;color:#241d4d;outline:none}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;padding:12px 0;font-size:18px}
+#sub{background:#4ade80;box-shadow:0 4px 0 #16a34a}
+#sub:active{transform:translateY(3px);box-shadow:0 1px 0 #16a34a}
+#clr{background:#3b3266;color:#fff;box-shadow:0 4px 0 #241d4d}
+#shf{background:#3b3266;color:#fff;box-shadow:0 4px 0 #241d4d}
+#clr:active,#shf:active{transform:translateY(3px);box-shadow:0 1px 0 #241d4d}
+#msg{min-height:28px;margin-top:12px;font-size:18px;font-weight:700}
+#msg.good{color:#4ade80}#msg.bad{color:#ff6b6b}
+#fd{margin-top:8px;color:#c7c2e8;font-size:14px;min-height:20px;word-break:break-word}
+.float{position:absolute;font-size:26px;font-weight:800;color:#ffd23f;animation:up 1s forwards;pointer-events:none;text-shadow:0 2px 6px #000}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+#over h2{font-size:40px;color:#ffd23f}
+#fin{font-size:64px;font-weight:800;color:#4ade80;margin:8px 0}
+#ov2{color:#c7c2e8;font-size:17px;line-height:1.7;margin-bottom:18px}
+[hidden]{display:none!important}
+</style></head><body><div id="app">
+<div id="t"><h1>WORD <span>RUSH</span></h1><p class="sub">The 10-turn word sprint</p>
+<div class="how">You get <b>7 letters</b> and <b>10 turns</b>. Type or tap letters to make a real word (3+ letters) and hit <b>SUBMIT</b> — longer words score more, back-to-back hits build your <b>COMBO</b>. Every guess uses a turn, so make them count!</div>
+<button class="big" id="start">▶ START</button></div>
+<div id="g" hidden><div class="bar"><div class="stat">SCORE<b id="sc">0</b></div><div class="stat">TURN<b id="tn">1 / 10</b></div><div class="stat">COMBO<b id="cb">x1</b></div></div>
+<div id="tiles"></div>
+<form id="f"><input id="inp" autocomplete="off" autocapitalize="characters" maxlength="7" placeholder="TYPE A WORD"><div class="row"><button type="button" id="clr">CLEAR</button><button type="button" id="shf">SHUFFLE</button><button type="button" id="sub">SUBMIT ✓</button></div></form>
+<div id="msg"></div><div id="fd"></div></div>
+<div id="o" hidden><h2>TIME UP!</h2><div id="fin">0</div><div id="ov2"></div><button class="big" id="again">↻ PLAY AGAIN</button></div>
+</div><script>
+"use strict";
+var W="0able2out3ve2use1ccept4ss2id2ross2t3ion4ve3or2ute1dapt2d3ress2mit2opt3re2ult2vice1ffect2raid2ter1gain5st2e3d3ncy4t2o2ree5d1head1ir1larm2bum2cohol2ert2ike3ve2l3ow2most2one4g3ud2pha2ready2so2tar3er2ways1mazed4ing2ber2end2ong3unt2ple2use1nchor3ient2d2ger3le3ry2imal2kle2other2swer2t2xious1part2e2ology2pear3le5s4y2ron1re3a3na2gue2ise2m3ed3or3y2ound2range3est3ive3ow2t3icle4st1sh3amed2ide2k3ed2leep2pect2sess4t3ign4st3ume4re1te2hlete2las2tach5k3empt4nd3ract1uction2dio4t2nt2thor3umn1venue3rage2oid1wake3rd4e3y2ful2kward0baby2ck3on2d3ge2g3el2il3t2ke4r2lance3l2n3ana6s3d3k2r3e3gain3k3n2se3ic4s3ket2t3h3tle2y1each3m3n3r4d3st3t3uty2came4use3ome2d2e3f3n3r2fore2g3an3in2have3ind2lief5ve3l3ong4w3t2nch3d3efit3t2rry2side3t2t3a3ter3ween2yond1id2g2ke2ll2n3d2rd4s3th2t3e1lack3de3me3nk5et3st3ze2end3ss2ind2ock3od3w2ue3r1oar4d3t2dy2il2ld3t2mb2nd3e3us2ok4s3m3st3t2rder3e3n3row2ss2th4er3tle4om2ught3nd3t2w3l2x2y1rain3nch4d3ve2ead4k4th3eze2ick3de4ge3ef3ght3ng2oad3ke5n3nze3ok4m3ther3ught3wn2ush1ubble2cket2d3get2ffer2g2ild4t2lb3k3l4et2mp2nch2rden3n3st3y2s3h3y2t3t4er4on2y3er2zz0cab3le2fe2ge2ke2ll4ed3m2me4ra3p2n3al3cel5r3dle3e3vas2p3e3ital3tain4ure2r3bon3d3e4er4ful3pet3ried4y3t2se3h3t4le2t3ch3s3tle2ught3se2ve1ease2iling2ll2nt4er4ury2rtain1hain4r5s3lk3nce4ge6d4nel3os3p4ter3r4ge4ity4t3se3t2eap3ck3ese3f3st3w2icken3ef3ld3n3p2oice3ose3p3se2urch1ircle2tizen3y2vil1lad3im3n3p3ss3w3y2ean4r3rk3ver2ick3ent3mate4b3nic3p2ock3se3th3ud5y2ub3e1oach3l3st3t2d3e2ffee2g2il3n2ld3lect5ge3or3t3umn2mb4ine3e4dy3fort3mand4ent4on3pany5re4ete4lex2n3cept5rn6t3duct3e3firm3nect3sist3tact5in4ent5st5xt4rol2ok4ing3l2pe3y2rd3e3n3rect2st2tton2uch3gh3ld3nt5ry5y3ple3rse4t3sin2ver5ed2w2y2zy1rab3ck3ft3sh3zy2eam4te6d3dit3w2ib3me3sis3tic2op3ss3w4d2ucial3el2y1ube2lt2p2rb3e3ious3l3rent3tain3ve2stom2t3e1ycle0dad2ily2m3age3p2nce4ing3ger2re3k3t2sh2ta3e2wn2y2ze1ead3l3r3th2bate3t2cade3ide6d3k3lare4ine2ed3m3p3r2feat4nd3ine3t2gree2lay3iver2mand3o2n3t4ist3y2part3end3osit3uty2rive2sert3ign3k3pite2tail3ect2velop3ice3ote2w1iagram3l3mond3ry2ce2d2e3d3t2ffer2g3ital2m3e2n3e3g3ner2p2rect3t4y2scuss3ease3h3miss3play2ve3ide3orce1ock3tor2es2g3s2ll4ar2me2ne2or2se2t2uble4t2ve2wn2ze4n1raft3g3in3ma3w4ing2eam3ss3w2ift3nk3p3ve5r2op2um2y1ual2ck2de2e3l2g2ke2ll2mp2ne2ring2sk3t2ty0each2ger3le2r3l4y3n3th2se3t3y2t1cho1dge2it2ucate1ffect3ort1gg3s2o1ight2ther1lbow2der2ect3gant3ment2f2k2m2se1mail2brace2erge2it2otion2ploy3ty1nable2d3s2emy3rgy2force2gage3ine2joy2ough2sure2ter3ire3ry1pic1qual1ra2ror1scape2say2tate1thics1ve3n4ing4t3r4y2il1xact3m4ine4ple2ceed4pt3ite3use2haust3ibit2ist3t2pand3ect4nse4rt3lain4ode3ort4se3ress2tend3ra4eme1ye0fabric2ce3t4or2de2il3r3th2ke2ll3se2me3ily3ous2n3cy2r3m4er2shion3t2t3e3her2ult2vor1ear3t4her4ure2deral2e3d3l3t2ll4ow3t2male2nce3d2rn2tch2ver2w1iat2ber2ction2eld3rce2g3ht3ure2le3l3m2n3al4nce3d3e3ger3ish2r3e3m3st2scal3h3t2t3ness2x2zz1lag3me3p3sh3t3vor3w2ea3d3e4t3sh3w3x2ight3p2oat3od4r3ur3w4er6s2u3ent3id2y1oam2cus2g2il2ld3k3low2nd3t2od3l3t2r3ce3d3e4ign4st3get3k3m4al4er3th4une3ward2ul3nd3r2wl2x1rame2ee4dom4ze3sh2iend6s2og3m3nt3st2uit2y1uel2ll2n3d3ny2r3ther2ture0gag2in2l3axy3lery2me2p2rage3den2s2te3her2ve1ear2m2nder3e4ral3ius3re3tle3uine2sture2t1host1iant2ft2g2n2rl2ve1lad3ss2obal3ry3ve2ue1oal3t2d2es2ld4en3f2ne2od2t2vern2wn1rab3ce3de3in3nd4t3pe4h3sp4s3ve3y2eat3en4t3w3y2id3ef3n3p2ocery3und4p3w4th2unt1uard2ess4t2ide3lty3tar2lf2m2n2t2y1ym0habit2ir2lf3l2m2nd3g2ppen4y2rbor3d3m3vest2s2t3e2ve2y2zard1ead3l4th3p3r4d4t3t3vy2ight2ld3l4o3met3p4ed2n3ce2r3b3d3e3o3s4elf2y1id3den2gh4way2ke2ll2m2nt2p2re2s3tory2t1obby2g2ld3e3iday3low3y2me2ne4st4y3or2ok2p3e4d2rizon3n3se5s2st2t3el2ur3se5s2w3ever1ub2e2g3e2m3an3or2ndred3t2rry3t2sband2t0ice2on1dea4l2le1gnore1ll1mage4ine2pact3ort4se3rove1nch3lude3ome2deed4x3oor2fant3orm2itial2jury2k2n3er2put2sect3ide4ght4st3pire3tall4ead3ult2tact4ke3eger4nd5se3o2vent4st3ite3olve1on1ron1sland2sue1tem2self0jacket2m2r2w2zz1eans2t2wel1ob2in4t2ke2urnal5ey2y1udge2g2ice2mp4ing2nior2ry2st4ice2t0keen3p2g2n2pt2y1ick2d2ll4ed2n3d3g2ss2t3chen1nee3w2ife2ock3t3w0lab3el3or2ck2d3der3y2g2ke2mp2nd3e2p2rge2ser3t2te2ugh2w3n2y3er2zy1ead3f3k3n3p3rn5ed3se4t3ther3ve2cture2d2ft2g3al3end2isure2mon2nd3gth3s2ss2t3ter2vel1iar2beral5ty3rary2d2e2fe3t2ght2ke2mb3it2ne3k2on2p2quid2st4en2t3tle2ve4d1oad3n2cal4te3k2g2ne3g2ok3se2rd2se3s3t2t2ud2ve4d2w3er1uck2nch3g2xury1ying0mad3e2gic2il3n2jor2ke2le3l2n3age3ner3y2p2rch3gin3ine3k4et3ried4y2sk3s3t4er2t3ch3e3h3ter2y3or1eal3n4t3t2dia2et2lody4n3t2mber3ory2n3tal3u2rcy3e3it2ss2t3al3er3hod1ice2d3dle2ght2ld3e3k3l2nd3e3ute2rror2ss2x1ob2d3e4l4rn4st2m3ent2ney3key3th2od3n2p2ral3e3ning2st2ther3ion3or2unt3se3th2ve4d3ie1uch2d2g2rder2scle3eum3ic3t2tual1yself0nail2me2p2rrow2tion4ve3ure1ear3t2ck2ed4ed4le2ither2rve2st2t2ver2w3s2xt1ice2ght2l2ne1od2ise2ne2on2r3th2se2t3e3ice4on2vel2w1umber2rse2t0oak2r2t3h1bey2ject2tain1ccur2ean1dd1ff3er5ed2ten1il1ld1nce2e2ly1pen4ed3ra2pose2t3ion1range6s2b3it2der2e2gan2igin1ther1ur2t3er3put1ven3r1we2l2n3er0pace3k2d2ge2id3l3n4t3r2le3m2n3el3ic2per2r3ade3ent3k3t4y2ss4ed3t2t3h2use2w2y1ea3ce4h3k3r2n3cil2ople2pper2r3iod3mit3son2t1hase2one3to2rase1iano2ck3nic2e3ce2g2le3low3ot2n3k2pe2t3ch2zza1lace3in3n4e5t4t3te3y4ed4ing3za2ease3nty2ot2ug3m3s2y1ocket2d2em2int2le3ice5y2nd2ol3r2p2re3k3t2se3t2t2und3r2wder3er1raise3y2ess3tty2ice3de3est3me3nce4t3or3son3vate3ze2o3blem3duce3mise3of3ud3ve2y1ub3lic2ll4ed3se2mp2n3ch2p2re3ple2sh2t0queen2ick3et3lt3t4e0rabbit2ce2dio2g2il3n4bow4y3se5d2lly2m3p2n3ch3ge3k2p3id2re2t3e2w2y1each5ed4t3d4ing4y3l4m3r3son2bel2call3eive4nt3ipe3ord2d3uce2fer3orm3use2gard3ion3ret3ular2late4x3ief3y2main4rk3edy3ind3ote4ve2nt2pair3eat3ly3ort2quire2scue3erve3ist3olve4rt3t3ult2turn2veal3iew2ward1ib2ce3h2d3e2g3ht2m2ng2p3e2se3k2ver1oad3m3r2b2ck2d2le3l2of3m3t2pe2se2t2ugh3nd3te2w2yal1ub2de2g2le2n3ning2ral2sh2t0sad2fe2g2il4or2le3t2me2nd2p2t2ve2w2y1cale3n3r2ene2hool2ope3re3ut2rap3een4w1ea3l3rch3son3t2cond3ret3ure2e3d3k3m3n2lf3l2nd3se3t2ries3ve5d2t3tle2ven4ral2w1hade4ow3ke3ll3me3pe3re4p2e3ep4t3lf4l2ift3ne3p3rt2ock3e3ot3p3re4t3t3uld4t3w4ed5r2ut2y1ick2de2gh4t3n4al2lent3k3ly3ver2mple2n3ce3g4ing4le3k2p2r2ster2t3e2x2ze1kate2i3ll3n3rt2y1lam2eep2ice3de3ght3m3p2ope3w2y1mall3rt2ell2ile2oke3oth1nack3ke2ow1oap2b2ccer3ial3k2d3a2fa3t2il2lar3d3e3id3ve2me2n3g2on2re3t2ul3nd3p3r3th2w2y1pa3ce3re2eak3ed3ll3nd4t2here2ill3n3rit2lit2oke3on3rt3t2ring2y1quare1table3ff3ge3in4r3nd3r4t5ed3te4ion3y4ed2eady4k4l4m3el4p4r3m3p2ick3ll3ng2ock3ne3od3p4ped3re4m4y3ve2ream4et4ss3ict4ke4ng4p3ong2uck3dent4y3ff2y3le1ub3ject3mit2ch2dden2e2ffer2gar3gest2it2m3mer2n3ny3rise3set2per3ply4ort2re3face3ge3vey1weet2im3ng3tch1ymbol2stem0tab3le5s2ck2g2il4or2ke2le3k4ed4ing3l2n3k2p3e2r3get2sk3te2x1ea3ch5er3m3r2ch2ll2n3d3nis3t2rm2st2xt1han4k3t2e3ir3m3n3re3se3y2ick3n4g4k3rd3s2ose3ugh6t2reat4e3oat4ugh4w2umb3nder3s1icket2de2e2ger3ht2ll2me2n3y2p2re2tle1oast2day2e2ilet2ld2mato2n3e3gue3ight2o3k3l3th2p2tal2uch3gh3r2w3ard3el4r3n2y1race4k3de3il4n4t3vel2ead4t3e3nd2ial3be3ck3ed3p2oop2uck3e3st3th2y1ub3e2g2ne2rn4ed1welve3nty2ice3n2o1ype0ugly1nable2cle2der2it4ed2til1pon2per2set1rban2ge1se3d3ful2ual0vacant2gue2lid3ley3ue2n2rious3y2st2t1endor3ture2rbal3se3y2t1ia2ctim4ory2deo2ew2llage2ne2rus2sion4t3ual2tal1oice2lume2te2w0wage2it4ed2ke2lk4ed4ing3l2nt2r3m3n2s3h3te2tch5ed3er2ve2x2y1eak3lth3pon3r3ther2b2d3ding2ek4end2igh3rd2lcome3l2st2t1hat2eel3n3re2ich3le3te2o3le3se2y1ide2fe2g2ld3l2n3d4ow4y3e3g3ner3ter2pe2re2se3h2t3h4in4out1ok2lf2man3en2n3der2od3l2rd3k4ed3ld3m3ry3th2und1rap2ist3te4ing2ong3te0yak2m2p2rd2w1ear2ll4ow2s2t1ield1ou3ng3r3th0zero1ip1one2o";
+var P="",WS={};W.replace(/\d[a-z]*/g,function(e){var n=+e[0];P=P.slice(0,n)+e.slice(1);WS[P]=1});
+var B=Number(window.MAKEFUN_TRIAL_SEED)||1337,s=B,games=0;
+function R(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+var POOL="EEEEEEEEEEEEAAAAAAAAIIIIIIOOOOOONNNNRRRTTTLLLSSSUUDDGGGBBCCMPPFFHHVVWWYKJXQZ";
+var VOW="AEIOU";
+function draw(){var a=[],i;for(i=0;i<7;i++)a.push(POOL[(R()*POOL.length)|0]);var v=a.filter(function(c){return VOW.indexOf(c)>=0}).length;while(v<2){var j=(R()*7)|0;if(VOW.indexOf(a[j])<0){a[j]=VOW[(R()*5)|0];v++}}return a}
+var tiles=[],cur="",turn=1,score=0,streak=0,best="",bw=0,used={},found=[];
+var $=function(id){return document.getElementById(id)};
+var AC=null;
+function beep(f,d,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);var s0=AC.currentTime+(t||0);o.start(s0);o.stop(s0+d)}catch(e){}}
+function render(){var h="";tiles.forEach(function(c,i){h+='<div class="tile" data-i="'+i+'">'+c+'</div>'});$("tiles").innerHTML=h;$("sc").textContent=score;$("tn").textContent=Math.min(turn,10)+" / 10";$("cb").textContent="x"+(1+Math.min(streak,5));$("fd").textContent=found.length?("Found: "+found.join(", ")):"";var ts=document.querySelectorAll(".tile");for(var i=0;i<ts.length;i++){ts[i].onclick=function(){var inp=$("inp");if(inp.value.length<7){inp.value+=this.textContent;inp.focus()}}}}
+function msg(t,ok){var m=$("msg");m.textContent=t;m.className=ok?"good":"bad";if(!ok){$("g").classList.remove("shake");void $("g").offsetWidth;$("g").classList.add("shake")}}
+function canMake(w){var c={};tiles.forEach(function(t){c[t]=(c[t]||0)+1});for(var i=0;i<w.length;i++){var ch=w[i].toUpperCase();if(!c[ch])return false;c[ch]--}return true}
+function replaceUsed(w){var need={};for(var i=0;i<w.length;i++){var ch=w[i].toUpperCase();need[ch]=(need[ch]||0)+1}tiles=tiles.map(function(t){if(need[t]){need[t]--;return POOL[(R()*POOL.length)|0]}return t})}
+function easy(){for(var w in WS){if(w.length===3&&!used[w]&&canMake(w))return 1}return 0}
+function fix(){var n=0;while(!easy()&&n++<40){tiles[(R()*7)|0]="ETAOINSRHLDU".charAt((R()*12)|0)}}
+function floatPts(p){var d=document.createElement("div");d.className="float";d.textContent="+"+p;var r=$("tiles").getBoundingClientRect();d.style.left=(r.left+r.width/2-20)+"px";d.style.top=(r.top-10)+"px";document.body.appendChild(d);setTimeout(function(){d.remove()},1000)}
+function end(){var g=$("g"),o=$("o");g.hidden=true;o.hidden=false;$("fin").textContent=score;$("ov2").innerHTML="Words found: <b>"+found.length+"</b><br>Best word: <b>"+(best||"—")+"</b>"+(bw?" ("+bw+" pts)":"")+"<br>Final combo: <b>x"+(1+Math.min(streak,5))+"</b>";beep(523,.15,0);beep(659,.15,.15);beep(784,.3,.3)}
+function submit(){var w=$("inp").value.trim().toLowerCase();if(!w){msg("Type a word first!",0);return}
+if(w.length<3){msg("Too short — need 3+ letters",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
+if(!canMake(w)){msg("Not from these letters!",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
+if(used[w]){msg("Already used that word!",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
+if(!WS[w]){msg("Not in the word list — try another!",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
+var p=w.length*w.length*5+streak*10;score+=p;if(p>bw){bw=p;best=w}used[w]=1;found.push(w);streak++;replaceUsed(w);fix();turn++;msg("+"+p+"  "+w.toUpperCase()+"!  Keep going!",1);floatPts(p);beep(440+streak*60,.12,0);beep(660+streak*60,.18,.1);$("inp").value="";if(turn>10){render();end();return}render();$("inp").focus()}
+function reset(){tiles=draw();fix();turn=1;score=0;streak=0;best="";bw=0;used={};found=[];$("inp").value="";$("msg").textContent="";$("t").hidden=true;$("o").hidden=true;$("g").hidden=false;render();$("inp").focus()}
+$("start").onclick=function(){games=0;s=B;reset();beep(523,.12,0);beep(784,.2,.1)};
+$("again").onclick=function(){games++;s=(B+games*7919)|0;reset()};
+$("f").addEventListener("submit",function(e){e.preventDefault();submit()});$("sub").onclick=function(){submit()};
+$("clr").onclick=function(){$("inp").value="";$("inp").focus()};
+$("shf").onclick=function(){for(var i=tiles.length-1;i>0;i--){var j=(R()*(i+1))|0;var t=tiles[i];tiles[i]=tiles[j];tiles[j]=t}render();$("inp").focus()};
+</script></body></html>
