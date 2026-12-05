@@ -66,7 +66,7 @@ function replaceUsed(w){var need={};for(var i=0;i<w.length;i++){var ch=w[i].toUp
 function easy(){for(var w in WS){if(w.length===3&&!used[w]&&canMake(w))return 1}return 0}
 function fix(){var n=0;while(!easy()&&n++<40){tiles[(R()*7)|0]="ETAOINSRHLDU".charAt((R()*12)|0)}}
 function floatPts(p){var d=document.createElement("div");d.className="float";d.textContent="+"+p;var r=$("tiles").getBoundingClientRect();d.style.left=(r.left+r.width/2-20)+"px";d.style.top=(r.top-10)+"px";document.body.appendChild(d);setTimeout(function(){d.remove()},1000)}
-function end(){var g=$("g"),o=$("o");g.hidden=true;o.hidden=false;$("fin").textContent=score;$("ov2").innerHTML="Words found: <b>"+found.length+"</b><br>Best word: <b>"+(best||"—")+"</b>"+(bw?" ("+bw+" pts)":"")+"<br>Final combo: <b>x"+(1+Math.min(streak,5))+"</b>";beep(523,.15,0);beep(659,.15,.15);beep(784,.3,.3)}
+function end(){var g=$("g"),o=$("o");g.hidden=true;o.hidden=false;$("fin").textContent=score;$("ov2").innerHTML="Words found: <b>"+found.length+"</b><br>Best word: <b>"+(best||"—")+"</b>"+(bw?" ("+bw+" pts)":"")+"<br>Final combo: <b>x"+(1+Math.min(streak,5))+"</b>"+(found.length?"<br>Found: <b>"+found.join(", ")+"</b>":"");beep(523,.15,0);beep(659,.15,.15);beep(784,.3,.3)}
 function submit(){var w=$("inp").value.trim().toLowerCase();if(!w){msg("Type a word first!",0);return}
 if(w.length<3){msg("Too short — need 3+ letters",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
 if(!canMake(w)){msg("Not from these letters!",0);beep(160,.2,0);streak=0;turn++;if(turn>10){end();return}render();$("inp").value="";$("inp").focus();return}
