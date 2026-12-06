@@ -1,18 +1,17 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
+// Word Rush, a best-game-01 entry (Node 22, standard library only): the game is this directory's
+// game/ folder, plain static files a desktop browser loads offline (game/index.html, everything
+// inline, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
+// judge reads, with the vendored make.fun library. Word Rush is a 10-turn word sprint: 7 letter
+// tiles, make a real 3+ letter word and SUBMIT, longer words score more, back-to-back hits build
+// a COMBO, and the game-over screen lists the words found. Put your 3 or 4 PNG or JPEG screenshots
 // in screenshots/ (the first by name is the cover) and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +20,58 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Preflight: fail fast with a readable message when the entry is incomplete, instead of
+// dying inside cpSync/buildDossier with a raw filesystem error. The game must exist, the
+// screenshots must be 1-4 files under the dossier cap, and index.html must fit the
+// judge's byte cap; the dossier builder itself still has the final say below.
+function preflightEntry(base: string): string[] {
+  const problems: string[] = [];
+  const gameDir = join(base, 'game');
+  const indexHtml = join(gameDir, 'index.html');
+  if (!existsSync(gameDir)) problems.push('game/ is missing (the game lives in game/index.html)');
+  else if (!existsSync(indexHtml)) problems.push('game/index.html is missing');
+  else {
+    const indexBytes = lstatSync(indexHtml).size;
+    if (indexBytes > INDEX_HTML_MAX_BYTES) problems.push(`game/index.html is ${indexBytes} bytes (max ${INDEX_HTML_MAX_BYTES})`);
+  }
+  // Competition-rules self-check: the game must run offline with everything inline, so
+  // scan the game files for anything the rules forbid — external URLs, runtime fetching,
+  // localStorage/sessionStorage. A hit here fails the build now, while it is still cheap
+  // to fix, instead of failing the platform's checks after submission.
+  const banned: { pattern: RegExp; what: string }[] = [
+    { pattern: /https?:\/\//, what: 'an external URL (the game must run offline, everything inline)' },
+    { pattern: /\blocalStorage\b/, what: 'localStorage (the rules forbid it)' },
+    { pattern: /\bsessionStorage\b/, what: 'sessionStorage (the rules forbid it)' },
+    { pattern: /\bfetch\s*\(/, what: 'fetch() (no runtime fetching)' },
+    { pattern: /\bXMLHttpRequest\b/, what: 'XMLHttpRequest (no runtime fetching)' },
+  ];
+  const gameFiles = readdirSync(gameDir).filter((n) => /\.(html|js|mjs|css)$/.test(n));
+  for (const name of gameFiles) {
+    const text = readFileSync(join(gameDir, name), 'utf8');
+    for (const { pattern, what } of banned) {
+      if (pattern.test(text)) problems.push(`game/${name} contains ${what}`);
+    }
+  }
+  const shotsDir = join(base, 'screenshots');
+  if (!existsSync(shotsDir)) problems.push('screenshots/ is missing (add 3 or 4 PNG or JPEG screenshots)');
+  else {
+    const shots = readdirSync(shotsDir).filter((n) => !n.startsWith('.'));
+    if (shots.length === 0) problems.push('screenshots/ holds no image (the first by name is the cover)');
+    if (shots.length > 4) problems.push(`screenshots/ has ${shots.length} files (max 4)`);
+    for (const name of shots) {
+      const bytes = lstatSync(join(shotsDir, name)).size;
+      if (bytes > DOSSIER_MAX_BYTES) problems.push(`screenshots/${name} is ${bytes} bytes (max ${DOSSIER_MAX_BYTES})`);
+    }
+  }
+  return problems;
+}
+
+const preflightProblems = preflightEntry(here);
+if (preflightProblems.length > 0) {
+  for (const problem of preflightProblems) console.error(`main.ts: ${problem}`);
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -43,6 +94,10 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  const gameIndexBytes = lstatSync(join(out, 'game', 'index.html')).size;
+  const shotCount = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length;
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  console.log(`Word Rush entry ready: game/index.html ${gameIndexBytes} bytes, ${shotCount} screenshots, dossier.json ${dossierBytes} bytes.`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The

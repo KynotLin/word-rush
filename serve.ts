@@ -37,7 +37,7 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
   let pathname: string;
   try {
@@ -46,6 +46,7 @@ createServer((request, response) => {
     response.writeHead(400).end('bad request');
     return;
   }
+  console.log(`${request.method ?? 'GET'} ${pathname}`);
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = resolve(join(root, normalize(pathname)));
   if (file !== root && !file.startsWith(root + sep)) {
@@ -67,6 +68,37 @@ createServer((request, response) => {
     'cache-control': 'no-store',
   });
   createReadStream(file).pipe(response);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`game/ is on http://localhost:${port}`);
 });
+
+// When the requested port is busy (another dev server, a stale process), try the next
+// ports instead of crashing, so `node serve.ts` just works on a shared machine.
+// One 'listening' listener for the whole retry chain: a per-listen callback would
+// stay registered after a failed attempt and fire again on the next success, printing
+// the wrong port. server.address() always reports the port actually in use.
+server.once('listening', () => {
+  const address = server.address();
+  const actual = typeof address === 'object' && address !== null ? address.port : port;
+  console.log(`game/ is on http://localhost:${actual}`);
+});
+
+function listenOn(tryPort: number, triesLeft: number): void {
+  server.once('error', (err: Error & { code?: unknown }) => {
+    if (err.code === 'EADDRINUSE' && triesLeft > 0) {
+      console.log(`port ${tryPort} is busy, trying ${tryPort + 1}`);
+      listenOn(tryPort + 1, triesLeft - 1);
+    } else {
+      throw err;
+    }
+  });
+  server.listen(tryPort, '127.0.0.1');
+}
+// Ctrl-C stops the server cleanly instead of leaving the port held.
+process.once('SIGINT', () => {
+  console.log('stopping the server');
+  server.close(() => process.exit(0));
+});
+process.once('SIGTERM', () => {
+  server.close(() => process.exit(0));
+});
+
+listenOn(port, 10);
